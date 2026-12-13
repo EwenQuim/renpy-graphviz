@@ -12,7 +12,7 @@ import (
 
 // isFlag checks if a string is a flag (starts with a dash)
 func isFlag(arg string) bool {
-	return len(arg) > 0 && arg == "-"
+	return len(arg) > 0 && arg[0] == '-'
 }
 
 // PlugCLI handles the Command Line Interface
@@ -30,6 +30,7 @@ func PlugCLI() (string, parser.RenpyGraphOptions) {
 	}
 
 	var hideEdgesLabels bool
+	var edgeWidth int
 	var showAtoms bool
 	var silent bool
 	var openFile bool
@@ -46,6 +47,9 @@ func PlugCLI() (string, parser.RenpyGraphOptions) {
 	} else {
 		showAtoms = config.Get("config.atoms").(bool)
 		hideEdgesLabels = !config.Get("config.edges").(bool)
+		if width, ok := config.Get("config.edge-width").(int64); ok {
+			edgeWidth = int(width)
+		}
 		openFile = config.Get("config.open").(bool)
 		hideScreens = !config.Get("config.screens").(bool)
 		hideNestedScreens = !config.Get("config.nested-screens").(bool)
@@ -57,6 +61,7 @@ func PlugCLI() (string, parser.RenpyGraphOptions) {
 	// CLI overrides TOML
 	flag.BoolVar(&showAtoms, "atoms", showAtoms, "Show atoms (lonely nodes)")
 	flag.BoolVar(&hideEdgesLabels, "hide-edges", hideEdgesLabels, "Hide choice labels on edges")
+	flag.IntVar(&edgeWidth, "edge-width", edgeWidth, "Wrap choice labels at this many characters (0 disables wrapping)")
 	flag.BoolVar(&silent, "silent", silent, "Display nothing to the stdout")
 	flag.BoolVar(&openFile, "open", openFile, "Open file in default image viewer")
 	flag.BoolVar(&hideScreens, "hide-screens", hideScreens, "Hide screens")
@@ -75,6 +80,7 @@ func PlugCLI() (string, parser.RenpyGraphOptions) {
 	flag.Parse()
 	return path, parser.RenpyGraphOptions{
 		ShowEdgesLabels:   !hideEdgesLabels,
+		EdgeWidth:         edgeWidth,
 		ShowAtoms:         showAtoms,
 		Silent:            silent,
 		OpenFile:          openFile,

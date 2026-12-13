@@ -32,6 +32,7 @@ type RenpyGraph struct {
 // RenpyGraphOptions are options that can be set to make a more customizable graph
 type RenpyGraphOptions struct {
 	ShowEdgesLabels   bool   // Show Labels on Edges? Can be unreadable but there is more information
+	EdgeWidth         int    // Maximum characters per line in choice labels (0 disables wrapping)
 	ShowAtoms         bool   // Show lonely nodes ? Might be useful but useless most of the time - and it avoids writing IGNORE tag everywhere
 	ShowScreens       bool   // Show screens ?
 	ShowNestedScreens bool   // Show nested screens (`use` keyword)
@@ -122,6 +123,32 @@ func (g *RenpyGraph) AddNode(tags Tag, label string) {
 	}
 }
 
+func wrapChoice(text string, width int) string {
+	if width <= 0 || len(text) <= width {
+		return text
+	}
+	var lines []string
+	rest := []rune(text)
+	for len(rest) > width {
+		end := width
+		for end > 0 && !unicode.IsSpace(rest[end]) {
+			end--
+		}
+		if end == 0 {
+			end = width
+		}
+		lines = append(lines, string(rest[:end]))
+		rest = rest[end:]
+		for len(rest) > 0 && unicode.IsSpace(rest[0]) {
+			rest = rest[1:]
+		}
+	}
+	if len(rest) > 0 {
+		lines = append(lines, string(rest))
+	}
+	return strings.Join(lines, "\n")
+}
+
 // AddEdge to the renpy graph
 func (g *RenpyGraph) AddEdge(tags Tag, label ...string) error {
 	if tags.useScreenInScreen && !g.Options.ShowNestedScreens {
@@ -159,7 +186,7 @@ func (g *RenpyGraph) AddEdge(tags Tag, label ...string) error {
 		edge.Attrs("color", "blue")
 	}
 	if g.Options.ShowEdgesLabels && len(label) >= 3 && label[2] != "" {
-		edge.Label(label[2])
+		edge.Label(wrapChoice(label[2], g.Options.EdgeWidth))
 	}
 
 	parentNode.neighbors = append(parentNode.neighbors, label[1])
