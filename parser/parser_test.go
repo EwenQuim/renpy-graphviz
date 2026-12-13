@@ -164,3 +164,18 @@ func TestInit(t *testing.T) {
 		})
 	}
 }
+
+func TestLocalCallEdges(t *testing.T) {
+	for _, commands := range [][2]string{{"jump", "call"}, {"call", "jump"}, {"call", "call"}} {
+		t.Run(commands[0]+"-"+commands[1], func(t *testing.T) {
+			graph, err := Graph([]string{
+				"label scene1:", "    menu:", "        \"A\":", "            " + commands[0] + " .a",
+				"        \"B\":", "            " + commands[1] + " .b", "    return",
+				"label .a:", "    return", "label .b:", "    return",
+			}, RenpyGraphOptions{Silent: true})
+			require.NoError(t, err)
+			require.Contains(t, graph.nodes, "scene1")
+			require.ElementsMatch(t, []string{".a", ".b"}, graph.nodes["scene1"].neighbors)
+		})
+	}
+}

@@ -32,7 +32,7 @@ func initializeDetectors() customRegexes {
 		labelToScreen:     regexp.MustCompile(`^\s*call\s+screen (\w*).*(?:#.*)?$`),
 		label:             regexp.MustCompile(`^\s*label\s+([\p{Han}a-zA-Z0-9._-]+)(?:\([\p{Han}a-zA-Z0-9,_= \-"']*\))?\s*:\s*(?:#.*)?$`),
 		jump:              regexp.MustCompile(`^\s*jump\s+([\p{Han}a-zA-Z0-9_.]+)\s*(?:#.*)?$`),
-		call:              regexp.MustCompile(`^\s*call\s+(([\p{Han}a-zA-Z0-9_-]+)(?:\([\p{Han}a-zA-Z0-9,_= \-"']*\))?)\s*(?:#.*)?$`),
+		call:              regexp.MustCompile(`^\s*call\s+(([\p{Han}a-zA-Z0-9_.-]+)(?:\([\p{Han}a-zA-Z0-9,_= \-"']*\))?)\s*(?:#.*)?$`),
 		comment:           regexp.MustCompile(`^\s*(#.*)?$`),
 		returns:           regexp.MustCompile(`^\s{0,4}return\s*(?:#.*)?$`),
 		menu:              regexp.MustCompile(`^\s*menu.*:\s*(?:#.*)?$`),
