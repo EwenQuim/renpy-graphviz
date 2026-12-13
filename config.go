@@ -36,6 +36,9 @@ atoms = false # default: false
 # Try to display menu choices on the edges
 edges = true # default: true
 
+# Wrap choice labels at this many characters (0 disables wrapping)
+edge-width = 0
+
 # Open the .png created directly or not?
 open = true # default: true
 

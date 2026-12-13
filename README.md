@@ -63,6 +63,8 @@ The command line version is more powerful as you can add flags and a path, see t
 
 Use the boolean flags only in `-flag=value` format, not in `-flag value ` format, e.g. use `./renpy-graphviz -open=false`.
 
+To wrap long choices, run `./renpy-graphviz . -edge-width=30` or set `edge-width = 30` under `[config]`. Lines break at whitespace when possible. The default (`0`) leaves choices unchanged.
+
 ### Go library
 
 ```cmd
