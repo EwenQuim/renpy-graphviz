@@ -9,14 +9,18 @@ import (
 // ConsiderAsUseful checks if a file is not a translation file,
 // or isn't options/gui/screens .rpy
 func ConsiderAsUseful(fullPath string) bool {
+	// filepath.Walk uses the platform-specific path separator. Normalize
+	// Windows paths as well so translation files are excluded consistently.
+	normalizedPath := strings.ReplaceAll(fullPath, "\\", "/")
+
 	switch {
-	case strings.Contains(fullPath, "tl/"):
+	case strings.Contains(normalizedPath, "tl/"):
 		return false
-	case strings.Contains(fullPath, "00"):
+	case strings.Contains(normalizedPath, "00"):
 		return false
-	case strings.Contains(fullPath, "options.rpy"):
+	case strings.Contains(normalizedPath, "options.rpy"):
 		return false
-	case strings.Contains(fullPath, "gui.rpy"):
+	case strings.Contains(normalizedPath, "gui.rpy"):
 		return false
 	default:
 		return true

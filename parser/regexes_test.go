@@ -149,3 +149,24 @@ func TestGetIndent(t *testing.T) {
 		})
 	}
 }
+
+func TestConsiderAsUsefulTranslationPaths(t *testing.T) {
+	testCases := []struct {
+		name string
+		path string
+		want bool
+	}{
+		{name: "Unix translation path", path: "game/tl/english/script.rpy", want: false},
+		{name: "Windows translation path", path: `game\tl\english\script.rpy`, want: false},
+		{name: "Unix game script path", path: "game/scripts/script.rpy", want: true},
+		{name: "Windows game script path", path: `game\scripts\script.rpy`, want: true},
+	}
+
+	for _, tc := range testCases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := ConsiderAsUseful(tc.path); got != tc.want {
+				t.Errorf("ConsiderAsUseful(%q) = %t, want %t", tc.path, got, tc.want)
+			}
+		})
+	}
+}
